@@ -63,7 +63,7 @@ If the span names change in a future MoonBit release, the fallbacks still produc
 
 ## Task aggregation
 
-`n2.task` is the unit Moon's n2 task runner prints in the trace (`args.desc` holds strings like `"build QYF795/moonxray/cmd/main (native)"`).
+`n2.task` is the unit Moon's n2 task runner prints in the trace (`args.desc` holds strings like `"build zlrnb66/moonxray/cmd/main (native)"`).
 
 - Group by the (unquoted) `desc`.
 - Track `count`, `total_us`, `max_us`.

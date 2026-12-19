@@ -12,12 +12,12 @@ The 17-second GIF is a terminal rendering generated from **real MoonXray CLI out
 2. `moon run cmd/main -- report fixtures/sample-native-build.trace.json --top 4`
    - Build total 1222.73 ms, 2639 events, 1072 spans, 36 threads, 8 n2 tasks
    - phase breakdown starts with `execute_build` (1115.51 ms, 91.32%)
-   - slowest task group: `link QYF795/moonxray/cmd/main [native]` (649.22 ms)
+   - slowest task group: `link zlrnb66/moonxray/cmd/main [native]` (649.22 ms)
 3. `moon run cmd/main -- diff fixtures/demo-warm.trace.json fixtures/demo-cold.trace.json --max-regression-ms 200 --top 3`
    - baseline 1351.50 ms -> current 1630.56 ms
    - delta +279.06 ms (+20.65%)
    - `REGRESSION GATE: FAIL`; the command exits with code 1
-4. End card: `moon add QYF795/moonxray@0.1.1`, repo and mooncakes links.
+4. End card: `moon add zlrnb66/moonxray@0.1.1`, repo and mooncakes links.
 
 ## Reproduce the commands
 

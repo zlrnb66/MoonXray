@@ -6,7 +6,7 @@ MoonXray 读取 `moon build --trace` 写出的 Chrome Trace JSON，把它翻译�
 
 纯 MoonBit 实现，原生运行；不需要 Node/Python，不联网，不修改你的构建。
 
-已发布到 mooncakes：[`QYF795/moonxray@0.1.1`](https://mooncakes.io/docs/QYF795/moonxray) · GitHub：[zlrnb66/MoonXray](https://github.com/zlrnb66/MoonXray)
+已发布到 mooncakes：[`zlrnb66/moonxray@0.1.1`](https://mooncakes.io/docs/zlrnb66/moonxray) · GitHub：[zlrnb66/MoonXray](https://github.com/zlrnb66/MoonXray)
 
 ![MoonXray demo](docs/demo.gif)
 
@@ -33,10 +33,10 @@ Phase breakdown
   10.14 ms     0.83%    (unaccounted gaps)
 
 Slowest task groups by total time
-  649.22 ms    link  QYF795/moonxray/cmd/main  [native]  x1
+  649.22 ms    link  zlrnb66/moonxray/cmd/main  [native]  x1
   621.71 ms    build  c stub moonbitlang/x/fs fs_native.c  [native]  x1
   618.68 ms    build  c stub moonbitlang/x/fs file_native.c  [native]  x1
-  211.06 ms    make  executable QYF795/moonxray/cmd/main  [native]  x1
+  211.06 ms    make  executable zlrnb66/moonxray/cmd/main  [native]  x1
   ... 4 more group(s); use --top to show more
   n2.task time (sum) 2397.07 ms | peak concurrency 3
 ```
@@ -104,7 +104,7 @@ println(report.total_us)
 或在其他 MoonBit 项目里直接添加已发布的模块：
 
 ```bash
-moon add QYF795/moonxray@0.1.1
+moon add zlrnb66/moonxray@0.1.1
 ```
 
 > 命令行入口在 `cmd/main`。想得到名为 `moonxray` 的独立可执行文件，可以运行 `moon build --target native --release`；在 Windows 上产物是 `_build/native/release/build/cmd/main/main.exe`（以 Artifacts 输出为准），复制/重命名为 `moonxray.exe` 放进 `PATH` 即可。

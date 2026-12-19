@@ -9,7 +9,7 @@
 //   "moonbitlang/x@0.4.6",
 // }
 
-name = "QYF795/moonxray"
+name = "zlrnb66/moonxray"
 
 version = "0.1.1"
 

@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "QYF795/moonxray"
+package "zlrnb66/moonxray"
 
 import {
   "moonbitlang/core/json",
