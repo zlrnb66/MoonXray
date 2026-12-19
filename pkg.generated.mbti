@@ -1,0 +1,110 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "QYF795/moonxray"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn analyze_trace(String) -> Report raise TraceError
+
+pub fn compare_reports(Report, Report) -> DiffReport
+
+pub fn diff_json_string(DiffReport) -> String
+
+pub let diff_schema : String
+
+pub fn fmt_ms(Double) -> String
+
+pub fn fmt_pct(Double) -> String
+
+pub fn load_report(String) -> Report raise TraceError
+
+pub let moonxray_version : String
+
+pub fn read_text_file(String) -> String raise TraceError
+
+pub fn render_diff_markdown(DiffReport, Int32) -> String
+
+pub fn render_diff_text(DiffReport, Int32) -> String
+
+pub fn render_report_markdown(Report, Int32) -> String
+
+pub fn render_report_text(Report, Int32) -> String
+
+pub fn report_from_json_text(String) -> Report raise TraceError
+
+pub fn report_json_string(Report) -> String
+
+pub let report_schema : String
+
+// Errors
+pub suberror TraceError {
+  TraceError(String)
+}
+
+// Types and methods
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct DiffReport {
+  schema : String
+  baseline_total_us : Double
+  current_total_us : Double
+  delta_us : Double
+  delta_pct : Double
+  tasks : Array[TaskDelta]
+}
+
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct Phase {
+  name : String
+  cat : String
+  start_us : Double
+  us : Double
+  pct : Double
+}
+
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct Report {
+  schema : String
+  total_us : Double
+  phase_root : String
+  phase_total_us : Double
+  unaccounted_us : Double
+  event_count : Int32
+  span_count : Int32
+  thread_count : Int32
+  n2_task_count : Int32
+  n2_task_total_us : Double
+  peak_task_concurrency : Int32
+  phases : Array[Phase]
+  tasks : Array[TaskGroup]
+  warnings : Array[String]
+}
+
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct TaskDelta {
+  desc : String
+  action : String
+  pkg : String
+  target : String
+  baseline_us : Double
+  current_us : Double
+  delta_us : Double
+  baseline_count : Int32
+  current_count : Int32
+}
+
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct TaskGroup {
+  desc : String
+  action : String
+  pkg : String
+  target : String
+  count : Int32
+  total_us : Double
+  max_us : Double
+}
+
+// Type aliases
+
+// Traits
