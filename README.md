@@ -6,6 +6,12 @@ MoonXray 读取 `moon build --trace` 写出的 Chrome Trace JSON，把它翻译�
 
 纯 MoonBit 实现，原生运行；不需要 Node/Python，不联网，不修改你的构建。
 
+已发布到 mooncakes：[`QYF795/moonxray@0.1.1`](https://mooncakes.io/docs/QYF795/moonxray) · GitHub：[zlrnb66/MoonXray](https://github.com/zlrnb66/MoonXray)
+
+![MoonXray demo](docs/demo.gif)
+
+_17 秒演示：`report` 找耗时 → `diff` 触发回归门禁。动画由真实 CLI 输出生成，细节与复现命令见 [docs/DEMO.md](docs/DEMO.md)。_
+
 ## 一眼看懂
 
 ```text
@@ -93,6 +99,12 @@ moon run cmd/main -- diff baseline.json trace.json --max-regression-ms 500
 ```moonbit
 let report = @moonxray.analyze_trace(text)
 println(report.total_us)
+```
+
+或在其他 MoonBit 项目里直接添加已发布的模块：
+
+```bash
+moon add QYF795/moonxray@0.1.1
 ```
 
 > 命令行入口在 `cmd/main`。想得到名为 `moonxray` 的独立可执行文件，可以运行 `moon build --target native --release`；在 Windows 上产物是 `_build/native/release/build/cmd/main/main.exe`（以 Artifacts 输出为准），复制/重命名为 `moonxray.exe` 放进 `PATH` 即可。

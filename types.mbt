@@ -88,4 +88,4 @@ pub let report_schema : String = "moonxray.report.v1"
 pub let diff_schema : String = "moonxray.diff.v1"
 
 ///|
-pub let moonxray_version : String = "0.1.0"
+pub let moonxray_version : String = "0.1.1"
