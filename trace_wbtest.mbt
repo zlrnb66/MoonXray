@@ -223,3 +223,50 @@ test "phase breakdown ignores same-depth spans outside the container" {
   assert_eq(report.phases[0].us, 70.0)
   assert_eq(report.unaccounted_us, 20.0)
 }
+
+///|
+test "warnings surface multiple run_build roots and missing n2 desc" {
+  let text =
+    #|[
+    #|{"name":"run_build","ph":"B","ts":0,"pid":1,"tid":0},
+    #|{"name":"run_build","ph":"E","ts":100,"pid":1,"tid":0},
+    #|{"name":"run_build","ph":"B","ts":200,"pid":1,"tid":1},
+    #|{"name":"run_build","ph":"E","ts":300,"pid":1,"tid":1},
+    #|{"name":"n2.task","ph":"B","ts":10,"pid":1,"tid":2},
+    #|{"name":"n2.task","ph":"E","ts":20,"pid":1,"tid":2}
+    #|]
+  let report = analyze_trace(text)
+  let mut has_roots = false
+  let mut has_missing = false
+  for w in report.warnings {
+    if w.contains("run_build spans found") {
+      has_roots = true
+    }
+    if w.contains("no args.desc") {
+      has_missing = true
+    }
+  }
+  assert_true(has_roots)
+  assert_true(has_missing)
+  assert_eq(report.total_us, 100.0)
+  assert_eq(report.n2_task_count, 1)
+  assert_eq(report.tasks[0].desc, "")
+}
+
+///|
+test "complete X events and an empty trace are handled without crashing" {
+  let text =
+    #|[
+    #|{"name":"run_build","ph":"B","ts":0,"pid":1,"tid":0},
+    #|{"name":"helper","ph":"X","ts":10,"pid":1,"tid":0,"dur":25},
+    #|{"name":"run_build","ph":"E","ts":100,"pid":1,"tid":0}
+    #|]
+  let report = analyze_trace(text)
+  assert_eq(report.total_us, 100.0)
+  assert_eq(report.span_count, 2)
+  assert_eq(report.thread_count, 1)
+  let empty = analyze_trace("[]")
+  assert_eq(empty.total_us, 0.0)
+  assert_eq(empty.warnings.length(), 1)
+  assert_true(empty.warnings[0].contains("no B/E or X spans"))
+}

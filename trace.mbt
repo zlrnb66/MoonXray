@@ -351,6 +351,18 @@ pub fn analyze_trace(text : String) -> Report raise TraceError {
     warnings.push("\{unclosed} B event(s) without a matching E event")
   }
 
+  let mut run_build_count = 0
+  for s in spans {
+    if s.name == "run_build" {
+      run_build_count += 1
+    }
+  }
+  if run_build_count > 1 {
+    warnings.push(
+      "\{run_build_count} run_build spans found; using the longest one",
+    )
+  }
+
   let root_span = largest_span_named(spans, "run_build")
   let mut total_us = 0.0
   match root_span {
@@ -394,8 +406,12 @@ pub fn analyze_trace(text : String) -> Report raise TraceError {
   // Aggregate n2.task spans by description.
   // Map value tuple: (total_us, count, max_us).
   let task_stats : Map[String, (Double, Int32, Double)] = Map([])
+  let mut missing_desc = 0
   for s in n2_spans {
     let desc = span_task_desc(s)
+    if desc == "" {
+      missing_desc += 1
+    }
     match task_stats.get(desc) {
       Some((total, count, max_us)) => {
         let new_max = if s.dur > max_us { s.dur } else { max_us }
@@ -403,6 +419,11 @@ pub fn analyze_trace(text : String) -> Report raise TraceError {
       }
       None => task_stats.set(desc, (s.dur, 1, s.dur))
     }
+  }
+  if missing_desc > 0 {
+    warnings.push(
+      "\{missing_desc} n2.task span(s) have no args.desc; grouped under an empty description",
+    )
   }
   let tasks : Array[TaskGroup] = []
   for desc, (total, count, max_us) in task_stats {
