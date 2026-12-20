@@ -12,10 +12,6 @@ pub fn compare_reports(baseline : Report, current : Report) -> DiffReport {
   } else {
     0.0
   }
-  let base_map : Map[String, TaskGroup] = Map([])
-  for t in baseline.tasks {
-    base_map.set(t.desc, t)
-  }
   let cur_map : Map[String, TaskGroup] = Map([])
   for t in current.tasks {
     cur_map.set(t.desc, t)

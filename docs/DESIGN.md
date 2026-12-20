@@ -31,9 +31,9 @@ Both `ToJson` and `FromJson` are derived from the same types, so `report --forma
 
 ## Parsing a trace
 
-`analyze_trace(text)`:
+`read_text_file(path)` decodes bytes as UTF-8, UTF-8 with BOM, or BOM-marked UTF-16LE/BE (classic Windows PowerShell `>` writes UTF-16LE). Given a string, `analyze_trace(text)`:
 
-1. Strips an optional UTF-8 BOM (Windows PowerShell's `>` output commonly adds one).
+1. Strips a leading U+FEFF if present.
 2. Parses JSON with `moonbitlang/core/json`. The top level may be an event array or an object containing `traceEvents`.
 3. Keeps only events with `ph` in `B`, `E`, `X` and a numeric `ts`; metadata (`M`) and instant (`i`) events are ignored. Malformed B/E/X events are counted as skipped and become a warning.
 4. Sorts by `(ts, original_index)`. A stable chronological order plus original-index tie-break is important for equal timestamps, e.g. one phase ending before the next starts.
@@ -55,7 +55,7 @@ Moon's build runs through nested wrapper spans. The container is chosen in this 
 3. else the longest `run_build` span,
 4. else the longest span of any kind.
 
-The direct children of that container (same pid/tid, `depth == container.depth + 1`) are the phases. Their duration sum is subtracted from the container duration to produce `unaccounted_us` (clamped at 0). `pct` is relative to `container.dur`, not to the outer `run_build`, so phases plus gaps sum to 100% of the phase container.
+The direct children of that container (same pid/tid, `depth == container.depth + 1`, and start/end within the container interval with a 0.001 us tolerance) are the phases. Their duration sum is subtracted from the container duration to produce `unaccounted_us` (clamped at 0). `pct` is relative to `container.dur`, not to the outer `run_build`, so phases plus gaps sum to 100% of the phase container.
 
 Why not just sum by `cat`? Categories overlap because they contain nested spans; naive sums double count. Using only the direct children makes the shares meaningful and the remainder explicit.
 
@@ -97,7 +97,7 @@ I/O errors and JSON errors are wrapped in the named `TraceError`. The CLI catche
 
 ## Verification
 
-- `trace_wbtest.mbt` contains 11 tests: synthetic trace (2 phases, 3 threads, 2 tasks, concurrency 2, quoted desc), task description parsing, BOM + `traceEvents` wrapper, unmatched spans warnings, invalid JSON, non-trace JSON, total diff, changed-task diff, renderers/JSON round-trip, diff JSON round-trip, and the captured real fixture.
+- `trace_wbtest.mbt` and `load_wbtest.mbt` contain 16 tests: synthetic trace (2 phases, 3 threads, 2 tasks, concurrency 2, quoted desc), task description parsing, BOM + `traceEvents` wrapper, unmatched spans warnings, invalid JSON, non-trace JSON, total diff, changed-task diff, renderers/JSON round-trip, diff JSON round-trip, the captured real fixture, phase-span containment, UTF-16LE/BE/UTF-8 BOM decoding, and a UTF-16 report written to and read from disk.
 - `fixtures/sample-native-build.trace.json` is a real trace of building MoonXray itself (moon 0.1.20261207, Windows, native target). Absolute paths were sanitized to `C:\workspace\...` / `C:\moon\...` / `C:\user\...`; event names, timings, and args remain unchanged. The report is reproducible with:
 
   ```bash

@@ -200,3 +200,26 @@ test "load_report reads the captured real native-build trace" {
   assert_eq(roundtrip.total_us, report.total_us)
   assert_eq(roundtrip.tasks.length(), report.tasks.length())
 }
+
+///|
+test "phase breakdown ignores same-depth spans outside the container" {
+  let text =
+    #|[
+    #|{"name":"run_build","ph":"B","ts":0,"pid":1,"tid":0},
+    #|{"name":"run_build_rr","ph":"B","ts":10,"pid":1,"tid":0},
+    #|{"name":"only_phase","ph":"B","ts":20,"pid":1,"tid":0},
+    #|{"name":"only_phase","ph":"E","ts":90,"pid":1,"tid":0},
+    #|{"name":"run_build_rr","ph":"E","ts":100,"pid":1,"tid":0},
+    #|{"name":"other_block","ph":"B","ts":110,"pid":1,"tid":0},
+    #|{"name":"leaked_phase","ph":"B","ts":120,"pid":1,"tid":0},
+    #|{"name":"leaked_phase","ph":"E","ts":150,"pid":1,"tid":0},
+    #|{"name":"other_block","ph":"E","ts":190,"pid":1,"tid":0},
+    #|{"name":"run_build","ph":"E","ts":200,"pid":1,"tid":0}
+    #|]
+  let report = analyze_trace(text)
+  assert_eq(report.phase_root, "run_build_rr")
+  assert_eq(report.phases.length(), 1)
+  assert_eq(report.phases[0].name, "only_phase")
+  assert_eq(report.phases[0].us, 70.0)
+  assert_eq(report.unaccounted_us, 20.0)
+}

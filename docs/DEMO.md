@@ -17,7 +17,7 @@ The 17-second GIF is a terminal rendering generated from **real MoonXray CLI out
    - baseline 1351.50 ms -> current 1630.56 ms
    - delta +279.06 ms (+20.65%)
    - `REGRESSION GATE: FAIL`; the command exits with code 1
-4. End card: `moon add zlrnb66/moonxray@0.1.1`, repo and mooncakes links.
+4. End card: `moon add zlrnb66/moonxray@0.1.2`, repo and mooncakes links.
 
 ## Reproduce the commands
 

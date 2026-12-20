@@ -1,9 +1,25 @@
 ///|
-/// Read a UTF-8 text file, mapping I/O failures to `TraceError`.
+/// Decode trace/report text from bytes. Windows PowerShell 5 redirection
+/// (`> baseline.json`) writes UTF-16LE with a BOM, so plain UTF-8 decoding is
+/// not enough for a file that a Windows user naturally produces.
+fn decode_text_bytes(bytes : Bytes) -> String {
+  if bytes.length() >= 2 && bytes[0] == b'\xFF' && bytes[1] == b'\xFE' {
+    @utf16.decode_lossy(bytes, ignore_bom=true, endianness=@utf16.Little)
+  } else if bytes.length() >= 2 && bytes[0] == b'\xFE' && bytes[1] == b'\xFF' {
+    @utf16.decode_lossy(bytes, ignore_bom=true, endianness=@utf16.Big)
+  } else {
+    @utf8.decode_lossy(bytes, ignore_bom=true)
+  }
+}
+
+///|
+/// Read a trace/report text file (UTF-8, or BOM-marked UTF-16LE/BE),
+/// mapping I/O failures to `TraceError`.
 pub fn read_text_file(path : String) -> String raise TraceError {
-  @fs.read_file_to_string(path) catch {
+  let bytes = @fs.read_file_to_bytes(path) catch {
     _ => raise TraceError("cannot read \{path}")
   }
+  decode_text_bytes(bytes)
 }
 
 ///|

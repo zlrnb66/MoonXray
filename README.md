@@ -6,7 +6,7 @@ MoonXray 读取 `moon build --trace` 写出的 Chrome Trace JSON，把它翻译�
 
 纯 MoonBit 实现，原生运行；不需要 Node/Python，不联网，不修改你的构建。
 
-已发布到 mooncakes：[`zlrnb66/moonxray@0.1.1`](https://mooncakes.io/docs/zlrnb66/moonxray) · GitHub：[zlrnb66/MoonXray](https://github.com/zlrnb66/MoonXray)
+已发布到 mooncakes：[`zlrnb66/moonxray@0.1.2`](https://mooncakes.io/docs/zlrnb66/moonxray) · GitHub：[zlrnb66/MoonXray](https://github.com/zlrnb66/MoonXray)
 
 ![MoonXray demo](docs/demo.gif)
 
@@ -58,7 +58,7 @@ Slowest task groups by total time
   - 统计信息：event / span / thread 数量、n2 task 总时长、峰值并发。
 - **diff**：比较两个 report（也可以直接给两个原始 trace），给出总耗时变化和变化的 task 组；可用 `--max-regression-ms` / `--max-regression-pct` 设门禁。
 - **三种输出**：终端文本（默认）、Markdown、JSON（`moonxray.report.v1` / `moonxray.diff.v1`）。
-- **容错**：接受裸事件数组或 `{"traceEvents":[...]}`；忽略 metadata / instant 事件；对不匹配的 B/E 事件发出 warning；容忍 Windows PowerShell 重定向带来的 UTF-8 BOM。
+- **容错**：接受裸事件数组或 `{"traceEvents":[...]}`；忽略 metadata / instant 事件；对不匹配的 B/E 事件发出 warning；文本读取支持 UTF-8、UTF-8 BOM，以及 Windows PowerShell 5 `>` 写出的带 BOM UTF-16LE/BE。
 
 ## 快速开始
 
@@ -104,7 +104,7 @@ println(report.total_us)
 或在其他 MoonBit 项目里直接添加已发布的模块：
 
 ```bash
-moon add zlrnb66/moonxray@0.1.1
+moon add zlrnb66/moonxray@0.1.2
 ```
 
 > 命令行入口在 `cmd/main`。想得到名为 `moonxray` 的独立可执行文件，可以运行 `moon build --target native --release`；在 Windows 上产物是 `_build/native/release/build/cmd/main/main.exe`（以 Artifacts 输出为准），复制/重命名为 `moonxray.exe` 放进 `PATH` 即可。
@@ -195,7 +195,8 @@ render.mbt                   文本 / Markdown / JSON 渲染
 load.mbt                     文件加载、report JSON 读入
 cmd/main/                    CLI（参数解析、退出码）
 fixtures/                    真实录制的脱敏 trace + 说明
-trace_wbtest.mbt             单元测试（11 个）
+trace_wbtest.mbt             解析 / 聚合 / diff 测试
+load_wbtest.mbt              文本解码 / 文件加载 / UTF-16 测试（共 16 个测试）
 docs/DESIGN.md               设计与取舍
 ```
 

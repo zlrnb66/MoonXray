@@ -5,3 +5,4 @@ target
 .mooncakes/
 .moonagent/
 /trace.json
+/fixtures/_utf16_roundtrip_test.tmp

@@ -432,8 +432,14 @@ pub fn analyze_trace(text : String) -> Report raise TraceError {
     Some(c) => {
       phase_root = c.name
       phase_total_us = c.dur
+      let c_end = c.ts + c.dur
+      let eps = 0.001
       let children : Array[Span] = spans.filter(fn(s) {
-        s.tid == c.tid && s.pid == c.pid && s.depth == c.depth + 1
+        s.tid == c.tid &&
+        s.pid == c.pid &&
+        s.depth == c.depth + 1 &&
+        s.ts >= c.ts - eps &&
+        s.ts + s.dur <= c_end + eps
       })
       children.sort_by(fn(a, b) {
         if a.ts < b.ts {
