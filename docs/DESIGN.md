@@ -97,7 +97,7 @@ I/O errors and JSON errors are wrapped in the named `TraceError`. The CLI catche
 
 ## Verification
 
-- `trace_wbtest.mbt` and `load_wbtest.mbt` contain 16 tests: synthetic trace (2 phases, 3 threads, 2 tasks, concurrency 2, quoted desc), task description parsing, BOM + `traceEvents` wrapper, unmatched spans warnings, invalid JSON, non-trace JSON, total diff, changed-task diff, renderers/JSON round-trip, diff JSON round-trip, the captured real fixture, phase-span containment, UTF-16LE/BE/UTF-8 BOM decoding, and a UTF-16 report written to and read from disk.
+- `trace_wbtest.mbt` and `load_wbtest.mbt` contain 18 tests: synthetic trace (2 phases, 3 threads, 2 tasks, concurrency 2, quoted desc), task description parsing, BOM + `traceEvents` wrapper, unmatched spans warnings, invalid JSON, non-trace JSON, total diff, changed-task diff, renderers/JSON round-trip, diff JSON round-trip, the captured real fixture, phase-span containment, UTF-16LE/BE/UTF-8 BOM decoding, a UTF-16 report round-trip, multiple root/missing-description warnings, and complete-event/empty-trace robustness.
 - `fixtures/sample-native-build.trace.json` is a real trace of building MoonXray itself (moon 0.1.20261207, Windows, native target). Absolute paths were sanitized to `C:\workspace\...` / `C:\moon\...` / `C:\user\...`; event names, timings, and args remain unchanged. The report is reproducible with:
 
   ```bash

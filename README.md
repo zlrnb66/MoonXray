@@ -60,7 +60,7 @@ Slowest task groups by total time
   - 统计信息：event / span / thread 数量、n2 task 总时长、峰值并发。
 - **diff**：比较两个 report（也可以直接给两个原始 trace），给出总耗时变化和变化的 task 组；可用 `--max-regression-ms` / `--max-regression-pct` 设门禁。
 - **三种输出**：终端文本（默认）、Markdown、JSON（`moonxray.report.v1` / `moonxray.diff.v1`）。
-- **容错**：接受裸事件数组或 `{"traceEvents":[...]}`；忽略 metadata / instant 事件；对不匹配的 B/E 事件发出 warning；文本读取支持 UTF-8、UTF-8 BOM，以及 Windows PowerShell 5 `>` 写出的带 BOM UTF-16LE/BE。
+- **容错**：接受裸事件数组或 `{"traceEvents":[...]}`；忽略 metadata / instant 事件；对不匹配的 B/E 事件、多个 `run_build` 根、缺 `args.desc` 的 n2.task 发出 warning；文本读取支持 UTF-8、UTF-8 BOM，以及 Windows PowerShell 5 `>` 写出的带 BOM UTF-16LE/BE。
 
 ## 快速开始
 
@@ -164,11 +164,11 @@ moonxray --version
 ## 它是怎么算的
 
 1. **解析与配对**：读 JSON 事件，只保留 `B` / `E` / `X`；按 `ts` 排序（原顺序作 tie-break）；对每个 `(pid, tid)` 用栈把 `B` 和 `E` 配对，弹出时的栈深度就是 span 的嵌套深度。`X` 事件直接取 `dur`。
-2. **阶段拆分**：优先选 `run_build_rr` span 作容器（依次回退），取容器同一线程、深度恰好为 `depth + 1` 的直接子 span 作为阶段；`pct = 子耗时 / 容器耗时`。`unaccounted` 是没被这些直接子 span 覆盖的间隙。
+2. **阶段拆分**：优先选 `run_build_rr` span 作容器（依次回退），取容器同一线程、深度恰好为 `depth + 1`、且时间区间在容器内的直接子 span 作为阶段；`pct = 子耗时 / 容器耗时`。`unaccounted` 是没被这些直接子 span 覆盖的间隙。
 3. **任务组**：筛选 `name == "n2.task"` 的 span，按 `args.desc` 聚合；`desc` 去掉 JSON 引号后再尽力解析成 `action pkg [target]`（解析失败则保留原文）。峰值并发由所有 task 的 `(start,+1)` / `(end,-1)` 事件扫线得到（同刻先处理后结束）。
 4. **diff**：按 `desc` 匹配 task 组；只保留耗时或次数变化的组。总耗时 delta 用两边 report 的 `total_us`。
 
-更详细的设计说明见 [docs/DESIGN.md](docs/DESIGN.md)。
+更详细的设计说明见 [docs/DESIGN.md](docs/DESIGN.md)；JSON 字段级说明见 [docs/SCHEMA.md](docs/SCHEMA.md)；版本记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 限制与非目标
 
@@ -198,8 +198,12 @@ load.mbt                     文件加载、report JSON 读入
 cmd/main/                    CLI（参数解析、退出码）
 fixtures/                    真实录制的脱敏 trace + 说明
 trace_wbtest.mbt             解析 / 聚合 / diff 测试
-load_wbtest.mbt              文本解码 / 文件加载 / UTF-16 测试（共 16 个测试）
+load_wbtest.mbt              文本解码 / 文件加载 / UTF-16 测试（共 18 个测试）
 docs/DESIGN.md               设计与取舍
+docs/SCHEMA.md               report / diff 的 JSON 字段说明
+docs/DEMO.md                 演示与录制说明
+scripts/smoke.sh             CLI 门禁 smoke test（CI 会运行）
+CHANGELOG.md                 版本记录
 ```
 
 `moon info` 会更新 `pkg.generated.mbti`（公开接口）。
@@ -210,7 +214,7 @@ docs/DESIGN.md               设计与取舍
 |---|---|
 | MoonBit 为主 | 实现和 CLI 全部是 MoonBit：`types.mbt` / `trace.mbt` / `diff.mbt` / `render.mbt` / `load.mbt` / `cmd/main/main.mbt`；没有 Python/JS 运行时脚本 |
 | 仓库公开 | https://github.com/zlrnb66/MoonXray 是 public；提交与 Release 可追踪 |
-| 能够运行 | 新 clone 后 `moon test --target all` 为 16/16；`moon run cmd/main -- report fixtures/sample-native-build.trace.json --top 4` 的输出与 README 示例逐字一致；CI 在 Linux/macOS/Windows 通过 |
+| 能够运行 | 新 clone 后 `moon test --target all` 为 18/18；`moon run cmd/main -- report fixtures/sample-native-build.trace.json --top 4` 的输出与 README 示例逐字一致；CI 在 Linux/macOS/Windows 通过 |
 | 工作有效 | 把 `moon build --trace` 的原始 Chrome Trace 变成阶段拆分、最慢 n2 task 组、并发度与可门禁的 diff；带真实录制的 fixture 和 17 秒 demo |
 | 开源合规 | Apache-2.0；原创实现；第三方依赖仅 `moonbitlang/x`（Apache-2.0，用于读文件），已在下文注明 |
 | AI 可解释 | 见下方「AI 使用与可验证性」 |
@@ -224,7 +228,7 @@ docs/DESIGN.md               设计与取舍
 - 解析：按 Chrome Trace 的 per-thread stack 规则配对 B/E，`depth` 取弹出后的栈深，事件按 `(ts, 原序号)` 排序。
 - 阶段：只用容器（优先 `run_build_rr`）的直接子 span，且必须在容器时间区间内；`unaccounted_us` 是未覆盖的部分。
 - 门禁：`delta_us = current - baseline`；`--max-regression-ms/pct` 超过任一个即退出码 1。
-- 所有结论都能用仓库内 fixture 重新得到：`moon test --target all`（16 个测试）、`docs/DESIGN.md`（取舍与限制）、`fixtures/README.md`（数据来源与脱敏）。
+- 所有结论都能用仓库内 fixture 重新得到：`moon test --target all`（18 个测试）、`docs/DESIGN.md`（取舍与限制）、`docs/SCHEMA.md`（JSON 字段）、`fixtures/README.md`（数据来源与脱敏）。
 
 ## License
 
