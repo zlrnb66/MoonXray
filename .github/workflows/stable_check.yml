@@ -35,6 +35,10 @@ jobs:
       - name: smoke test the CLI on the recorded fixture
         run: moon run cmd/main -- report fixtures/sample-native-build.trace.json --top 4
 
+      - name: CLI gate smoke test (exit code and JSON round trip)
+        shell: bash
+        run: bash scripts/smoke.sh
+
       - name: format diff
         run: |
           moon fmt
