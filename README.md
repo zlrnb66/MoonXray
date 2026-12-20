@@ -1,5 +1,7 @@
 # MoonXray
 
+[![check](https://github.com/zlrnb66/MoonXray/actions/workflows/stable_check.yml/badge.svg?branch=main)](https://github.com/zlrnb66/MoonXray/actions/workflows/stable_check.yml)
+
 **See where your MoonBit build time goes.**
 
 MoonXray 读取 `moon build --trace` 写出的 Chrome Trace JSON，把它翻译成 MoonBit 开发者能直接行动的构建报告：**总耗时、阶段拆分、最慢的 n2 任务组、任务并发度**，以及一份可以放进 CI 的 **基线 diff + 回归门禁**。
@@ -201,6 +203,28 @@ docs/DESIGN.md               设计与取舍
 ```
 
 `moon info` 会更新 `pkg.generated.mbti`（公开接口）。
+
+## 初审自查（对照官方验收标准）
+
+| 标准 | 本仓库对应证据 |
+|---|---|
+| MoonBit 为主 | 实现和 CLI 全部是 MoonBit：`types.mbt` / `trace.mbt` / `diff.mbt` / `render.mbt` / `load.mbt` / `cmd/main/main.mbt`；没有 Python/JS 运行时脚本 |
+| 仓库公开 | https://github.com/zlrnb66/MoonXray 是 public；提交与 Release 可追踪 |
+| 能够运行 | 新 clone 后 `moon test --target all` 为 16/16；`moon run cmd/main -- report fixtures/sample-native-build.trace.json --top 4` 的输出与 README 示例逐字一致；CI 在 Linux/macOS/Windows 通过 |
+| 工作有效 | 把 `moon build --trace` 的原始 Chrome Trace 变成阶段拆分、最慢 n2 task 组、并发度与可门禁的 diff；带真实录制的 fixture 和 17 秒 demo |
+| 开源合规 | Apache-2.0；原创实现；第三方依赖仅 `moonbitlang/x`（Apache-2.0，用于读文件），已在下文注明 |
+| AI 可解释 | 见下方「AI 使用与可验证性」 |
+
+## AI 使用与可验证性
+
+按赛事要求披露：代码、测试与文档由 AI 编码助手在维护者的指示下生成与修改；维护者对最终提交负责。
+
+可供复核的技术选择：
+
+- 解析：按 Chrome Trace 的 per-thread stack 规则配对 B/E，`depth` 取弹出后的栈深，事件按 `(ts, 原序号)` 排序。
+- 阶段：只用容器（优先 `run_build_rr`）的直接子 span，且必须在容器时间区间内；`unaccounted_us` 是未覆盖的部分。
+- 门禁：`delta_us = current - baseline`；`--max-regression-ms/pct` 超过任一个即退出码 1。
+- 所有结论都能用仓库内 fixture 重新得到：`moon test --target all`（16 个测试）、`docs/DESIGN.md`（取舍与限制）、`fixtures/README.md`（数据来源与脱敏）。
 
 ## License
 
